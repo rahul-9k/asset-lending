@@ -102,7 +102,7 @@ def main():
     make_loan(db, items[3], m1, lib2, "issued", requested_days_ago=12)     # OVERDUE
     make_loan(db, items[4], m2, lib1, "lost", requested_days_ago=30)       # lost
 
-    # An archived item with no loans, to test the archive filter.
+    # Archive one item that still has loan history, to show archiving keeps history.
     items[14].is_archived = True
 
     db.commit()
