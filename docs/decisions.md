@@ -1,36 +1,34 @@
 # Decisions
 
-Log the decisions that actually shaped this codebase — the ones where a real alternative existed and
-you picked one. At least five entries. For each: what you chose, what you rejected, and why. At least
-one entry must be a decision you later reversed — say what changed your mind. It can be any entry
-below, not necessarily the last one; add a **Later reversed:** line to whichever one it is.
-
 ## Decision 1
 
-- **Chose:**
-- **Rejected:**
-- **Why:**
+- **Chose:** Server-rendered Jinja2 pages with plain HTML forms, served by FastAPI.
+- **Rejected:** A React/Vite single-page app with a separate API.
+- **Why:** One app to build and deploy, no CORS or API layer, and I can explain every line.
 
 ## Decision 2
 
-- **Chose:**
-- **Rejected:**
-- **Why:**
+- **Chose:** Postgres on Supabase.
+- **Rejected:** SQLite.
+- **Why:** I need real database constraints, and free hosts do not keep local files permanently.
 
 ## Decision 3
 
-- **Chose:**
-- **Rejected:**
-- **Why:**
+- **Chose:** Create tables with create_all() and a seed script.
+- **Rejected:** A migration tool (Alembic).
+- **Why:** Fewer moving parts for a 12-hour project. Tradeoff: schema changes mean dropping and
+  recreating tables, which is fine while there is only demo data.
 
 ## Decision 4
 
-- **Chose:**
-- **Rejected:**
-- **Why:**
+- **Chose:** Overdue is computed (status is issued and due_at is in the past), never stored.
+- **Rejected:** An "overdue" status column updated by a background job.
+- **Why:** A stored value would go stale, and the brief says it must be computed when viewed.
 
 ## Decision 5
 
-- **Chose:**
-- **Rejected:**
-- **Why:**
+- **Chose:** A partial unique index in the database so an item can have only one open loan,
+  plus a friendly check in the service code.
+- **Rejected:** Only checking in application code.
+- **Why:** Two requests at the same moment could both pass an app-only check. The database
+  rejects the second one.
