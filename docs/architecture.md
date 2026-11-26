@@ -1,8 +1,15 @@
 # Architecture
 
-Answer each of these, in your own words, once the system has taken real shape.
+(Short draft; expanded once login and loans work.)
 
-- What are the moving pieces, and how do they talk to each other?
-- Where does each piece run?
-- What is the request path for one representative user action, end to end?
-- What did you decide *not* to build, and why?
+## Moving pieces and how they talk
+A browser talks to one FastAPI app. Routes handle URLs and call service functions that hold the
+business rules. The services use SQLAlchemy to read and write a Postgres database.
+
+## Where each piece runs
+The app runs on Render and the database on Supabase (planned). Secrets are in environment variables.
+
+## Request path for one action
+
+
+## What I decided not to build
