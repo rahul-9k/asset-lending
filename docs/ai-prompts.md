@@ -7,7 +7,7 @@ trivial environment/setup troubleshooting is left out. I review every change bef
 ## Planning and scoping
 
 ### Prompt
-Pasted the assignment brief and asked how to start, preferring Python (FastAPI or Flask),
+Pasted the assignment brief and asked about preferring Python (FastAPI or Flask),
 and how to approach the architecture.
 
 ### What you got
@@ -15,7 +15,7 @@ A suggested stack (FastAPI, SQLAlchemy, Postgres, Jinja + HTMX, Alembic), a sche
 sketch, a rule list (including a database index and a trigger for history), and a build order.
 
 ### What you corrected
-It was heavier than I could comfortably explain. I asked for a simpler version and dropped
+It was heavier than I could comfortably explain. I used a simpler version and dropped
 HTMX, Alembic and the database trigger, keeping plain Jinja forms and create_all.
 
 ### Prompt
@@ -33,7 +33,7 @@ Nothing. I followed it, and kept architecture.md short until login and loans exi
 Gave Antigravity the project context and asked for app/models.py with six tables: users, items, loans, loan_events, item_custodians, alert_dismissals.
 
 ### What you got
-A working models.py with the right tables, relationships and an is_overdue property. It also
+models.py with the right tables, relationships and an is_overdue property. It also
 added issued_at / returned_at / lost_at columns I had not asked for.
 
 ### What you corrected

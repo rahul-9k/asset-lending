@@ -1,0 +1,47 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>Asset Lending</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        nav {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: .5rem;
+        }
+
+        nav form {
+            margin-left: auto;
+        }
+
+        .error {
+            color: #b00020;
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <strong>Asset Lending</strong>
+        {% if user %}
+        <a href="/">Home</a>
+        <form method="post" action="/logout">
+            <span>{{ user.name }} ({{ user.role }})</span>
+            <button type="submit">Log out</button>
+        </form>
+        {% endif %}
+    </nav>
+    {% block content %}{% endblock %}
+</body>
+
+</html>
