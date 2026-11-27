@@ -32,3 +32,9 @@
 - **Rejected:** Only checking in application code.
 - **Why:** Two requests at the same moment could both pass an app-only check. The database
   rejects the second one.
+
+## Decision 6
+
+- **Chose**: signed session cookie login.
+- **Rejected**: JWT tokens in the browser.
+- **Why**: with server-rendered pages, a cookie is simpler, and permissions are checked on the server on every request.
