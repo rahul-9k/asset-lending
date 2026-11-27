@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Catalogue</h1>
+<p>
+    <a href="/items?view=all">All</a>
+    {% if user.role == 'librarian' %}
+    | <a href="/items?view=mine">My custodian items</a>
+    | <a href="/items?view=archived">Archived</a>
+    | <a href="/items/new">+ New item</a>
+    {% endif %}
+</p>
+<table border="1" cellpadding="6">
+    <tr>
+        <th>Code</th>
+        <th>Title</th>
+        <th>Category</th>
+        <th>Status</th>
+    </tr>
+    {% for item in items %}
+    {% set loan = open_loans.get(item.id) %}
+    <tr>
+        <td>{{ item.code }}</td>
+        <td><a href="/items/{{ item.id }}">{{ item.title }}</a></td>
+        <td>{{ item.category }}</td>
+        <td>
+            {% if item.is_archived %}Archived
+            {% elif not loan %}Available
+            {% elif loan.status == 'requested' %}Requested
+            {% elif loan.is_overdue %}Out, OVERDUE (due {{ loan.due_at.strftime('%Y-%m-%d') }})
+            {% else %}Out (due {{ loan.due_at.strftime('%Y-%m-%d') }})
+            {% endif %}
+        </td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="4">No items here.</td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}

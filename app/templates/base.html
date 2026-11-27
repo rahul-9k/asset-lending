@@ -35,6 +35,7 @@
         <strong>Asset Lending</strong>
         {% if user %}
         <a href="/">Home</a>
+        <a href="/items">Catalogue</a>
         <form method="post" action="/logout">
             <span>{{ user.name }} ({{ user.role }})</span>
             <button type="submit">Log out</button>

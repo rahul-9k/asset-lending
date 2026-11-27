@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ item.title }} {% if item.is_archived %}(archived){% endif %}</h1>
+<p>Code: {{ item.code }} | Category: {{ item.category }}</p>
+<p>Custodians:
+    {% for c in item.custodians %}{{ c.name }}{% if not loop.last %}, {% endif %}
+    {% else %}none{% endfor %}
+</p>
+
+{% if user.role == 'librarian' %}
+<p>
+    <a href="/items/{{ item.id }}/edit">Edit</a>
+    {% if item.is_archived %}
+<form method="post" action="/items/{{ item.id }}/restore" style="display:inline">
+    <button type="submit">Restore</button>
+</form>
+{% else %}
+<form method="post" action="/items/{{ item.id }}/archive" style="display:inline">
+    <button type="submit">Archive</button>
+</form>
+{% endif %}
+</p>
+{% endif %}
+
+<h2>Loan history</h2>
+<table border="1" cellpadding="6">
+    <tr>
+        <th>Borrower</th>
+        <th>Status</th>
+        <th>Requested (UTC)</th>
+        <th>Due (UTC)</th>
+    </tr>
+    {% for loan in loans %}
+    <tr>
+        <td>{{ loan.borrower.name }}</td>
+        <td>{% if loan.is_overdue %}Overdue{% else %}{{ loan.status|capitalize }}{% endif %}</td>
+        <td>{{ loan.requested_at.strftime('%Y-%m-%d') }}</td>
+        <td>{% if loan.due_at %}{{ loan.due_at.strftime('%Y-%m-%d') }}{% else %}-{% endif %}</td>
+    </tr>
+    {% else %}
+    <tr>
+        <td colspan="4">No loans.</td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}

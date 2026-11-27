@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{% if item %}Edit item{% else %}New item{% endif %}</h1>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<form method="post" action="{% if item %}/items/{{ item.id }}/edit{% else %}/items/new{% endif %}">
+    <p><label>Title <input name="title" value="{{ form.get('title', '') }}" required></label></p>
+    <p><label>Category <input name="category" value="{{ form.get('category', '') }}" required></label></p>
+    <p><label>Code <input name="code" value="{{ form.get('code', '') }}" required></label></p>
+    <button type="submit">Save</button>
+    <a href="/items">Cancel</a>
+</form>
+{% endblock %}
