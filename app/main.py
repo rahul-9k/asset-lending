@@ -5,11 +5,8 @@ from fastapi import FastAPI, Request
 from fastapi.responses import RedirectResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
-from app.routes import auth, pages, items
+from app.routes import auth, pages, items, loans
 from app.services.errors import ServiceError
-
-
-from app.routes import auth, pages
 from app.templating import templates
 
 load_dotenv()
@@ -24,7 +21,7 @@ app.add_middleware(SessionMiddleware, secret_key=SECRET_KEY, same_site="lax")
 app.include_router(auth.router)
 app.include_router(pages.router)
 app.include_router(items.router)
-
+app.include_router(loans.router)
 
 @app.exception_handler(StarletteHTTPException)
 async def http_error(request: Request, exc: StarletteHTTPException):

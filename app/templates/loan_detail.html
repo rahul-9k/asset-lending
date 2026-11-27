@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Loan #{{ loan.id }}</h1>
+<p>Item: <a href="/items/{{ loan.item.id }}">{{ loan.item.title }}</a> ({{ loan.item.code }})</p>
+<p>Borrower: {{ loan.borrower.name }}</p>
+<p>Status: <strong>{% if loan.is_overdue %}Overdue{% else %}{{ loan.status|capitalize }}{% endif %}</strong></p>
+<p>Requested: {{ loan.requested_at.strftime('%Y-%m-%d %H:%M') }} UTC
+    | Due: {% if loan.due_at %}{{ loan.due_at.strftime('%Y-%m-%d') }}{% else %}-{% endif %}</p>
+
+{% if user.role == 'librarian' %}
+{% if loan.status == 'requested' %}
+<form method="post" action="/loans/{{ loan.id }}/issue">
+    <label>Days <input type="number" name="days" value="{{ default_days }}" min="1" max="60"></label>
+    <label>Note <input name="note"></label>
+    <button type="submit">Issue</button>
+</form>
+{% elif loan.status == 'issued' %}
+<form method="post" action="/loans/{{ loan.id }}/return">
+    <label>Note <input name="note"></label>
+    <button type="submit">Mark returned</button>
+</form>
+<form method="post" action="/loans/{{ loan.id }}/lost">
+    <label>Note <input name="note"></label>
+    <button type="submit">Mark lost</button>
+</form>
+{% else %}
+<p>This loan is finished; no further actions.</p>
+{% endif %}
+{% endif %}
+
+<h2>History</h2>
+<table border="1" cellpadding="6">
+    <tr>
+        <th>When (UTC)</th>
+        <th>Event</th>
+        <th>By</th>
+        <th>Note</th>
+    </tr>
+    {% for e in loan.events %}
+    <tr>
+        <td>{{ e.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+        <td>{{ e.event_type|capitalize }}</td>
+        <td>{{ e.actor.name }}</td>
+        <td>{{ e.note or '' }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}

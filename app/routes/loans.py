@@ -1,0 +1,72 @@
+from fastapi import APIRouter, Depends, Form, HTTPException, Request
+from fastapi.responses import RedirectResponse
+from sqlalchemy.orm import Session
+
+from app.database import get_db
+from app.dependencies import librarian_required, login_required
+from app.services import items as items_service
+from app.services import loans as loans_service
+from app.templating import templates
+
+router = APIRouter()
+
+
+@router.post("/items/{item_id}/request")
+def request_item(item_id: int, user=Depends(login_required), db: Session = Depends(get_db)):
+    loan = loans_service.request_item(db, item_id, user)
+    return RedirectResponse(f"/loans/{loan.id}", status_code=303)
+
+
+@router.get("/items/{item_id}/lend")
+def lend_page(request: Request, item_id: int,
+              user=Depends(librarian_required), db: Session = Depends(get_db)):
+    item = items_service.get_item_or_404(db, item_id)
+    return templates.TemplateResponse(
+        request, "loan_new.html",
+        {"user": user, "item": item, "members": loans_service.list_members(db),
+         "default_days": loans_service.DEFAULT_LOAN_DAYS})
+
+
+@router.post("/items/{item_id}/lend")
+def lend(item_id: int, borrower_id: int = Form(...), days: int = Form(7),
+         note: str = Form(""), user=Depends(librarian_required), db: Session = Depends(get_db)):
+    loan = loans_service.lend_directly(db, item_id, borrower_id, user, days, note)
+    return RedirectResponse(f"/loans/{loan.id}", status_code=303)
+
+
+@router.get("/my-loans")
+def my_loans(request: Request, user=Depends(login_required), db: Session = Depends(get_db)):
+    return templates.TemplateResponse(
+        request, "my_loans.html", {"user": user, "loans": loans_service.loans_for_user(db, user)})
+
+
+@router.get("/loans/{loan_id}")
+def loan_detail(request: Request, loan_id: int,
+                user=Depends(login_required), db: Session = Depends(get_db)):
+    loan = loans_service.get_loan_or_404(db, loan_id)
+    if user.role != "librarian" and loan.borrower_id != user.id:
+        raise HTTPException(status_code=403, detail="You can only view your own loans.")
+    return templates.TemplateResponse(
+        request, "loan_detail.html",
+        {"user": user, "loan": loan, "default_days": loans_service.DEFAULT_LOAN_DAYS})
+
+
+@router.post("/loans/{loan_id}/issue")
+def issue(loan_id: int, days: int = Form(7), note: str = Form(""),
+          user=Depends(librarian_required), db: Session = Depends(get_db)):
+    loans_service.issue_loan(db, loan_id, user, days, note)
+    return RedirectResponse(f"/loans/{loan_id}", status_code=303)
+
+
+@router.post("/loans/{loan_id}/return")
+def return_(loan_id: int, note: str = Form(""),
+            user=Depends(librarian_required), db: Session = Depends(get_db)):
+    loans_service.return_loan(db, loan_id, user, note)
+    return RedirectResponse(f"/loans/{loan_id}", status_code=303)
+
+
+@router.post("/loans/{loan_id}/lost")
+def lost(loan_id: int, note: str = Form(""),
+         user=Depends(librarian_required), db: Session = Depends(get_db)):
+    loans_service.mark_lost(db, loan_id, user, note)
+    return RedirectResponse(f"/loans/{loan_id}", status_code=303)
