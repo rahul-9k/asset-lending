@@ -33,8 +33,32 @@
 - **Why:** Two requests at the same moment could both pass an app-only check. The database
   rejects the second one.
 
-## Decision 6
+## Decision 6 
+- **Chose:** Signed session cookie login.
+- **Rejected:** JWT tokens in the browser.
+- **Why:** With server-rendered pages a cookie is simpler, and permissions are checked on the server on every request.
 
-- **Chose**: signed session cookie login.
-- **Rejected**: JWT tokens in the browser.
-- **Why**: with server-rendered pages, a cookie is simpler, and permissions are checked on the server on every request.
+## Decision 7
+- **Chose:** Item codes uppercased on save, and archiving refused while an item has an open loan.
+- **Rejected:** Case-sensitive codes; allowing archive of an item that is out.
+- **Why:** "cam-001" and "CAM-001" would look like different items, and an archived item could still be out on loan.
+
+## Decision 8
+- **Chose:** Members see only their own loans on an item page; librarians see all.
+- **Rejected:** Showing every loan to everyone.
+- **Why:** The brief says members view only their own loans.
+
+## Decision 9
+- **Chose:** Only the moves in the brief (Requested to Issued; Issued to Returned or Lost), no cancel or reject for requests.
+- **Rejected:** Adding a cancel/reject action.
+- **Why:** The brief says every other move must be refused. Tradeoff: a stale request blocks the item until a librarian issues it.
+
+## Decision 10
+- **Chose:** An item with a Lost loan cannot be loaned again and shows as Lost.
+- **Rejected:** Showing it as Available after a loss.
+- **Why:** The scenario's problem was missing items still showing available.
+
+## Decision 11
+- **Chose:** Check for an open loan in code first, with row locks, and let the database index catch simultaneous requests.
+- **Rejected:** App-code check only.
+- **Why:** Two requests at the same moment could both pass an app check.
