@@ -96,3 +96,13 @@ def restore_item(db: Session, item: Item) -> None:
         raise ServiceError("This item is not archived, so it cannot be restored.")
     item.is_archived = False
     db.commit()
+
+def lost_item_ids(db: Session, items):
+    """IDs of the given items that have a loan marked lost."""
+    ids = [item.id for item in items]
+    if not ids:
+        return set()
+    rows = (db.query(Loan.item_id)
+            .filter(Loan.item_id.in_(ids), Loan.status == "lost")
+            .distinct().all())
+    return {row[0] for row in rows}
