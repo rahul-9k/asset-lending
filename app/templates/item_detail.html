@@ -22,6 +22,21 @@
 </p>
 {% endif %}
 
+{% if not item.is_archived %}
+{% if open_loan %}
+<p>This item is currently {{ open_loan.status }} and cannot be requested.</p>
+{% elif lost %}
+<p>This item was marked lost.</p>
+{% else %}
+<form method="post" action="/items/{{ item.id }}/request" style="display:inline">
+    <button type="submit">Request this item</button>
+</form>
+{% if user.role == 'librarian' %}
+<a href="/items/{{ item.id }}/lend">Issue directly to a member</a>
+{% endif %}
+{% endif %}
+{% endif %}
+
 <h2>Loan history</h2>
 <table border="1" cellpadding="6">
     <tr>
@@ -29,6 +44,7 @@
         <th>Status</th>
         <th>Requested (UTC)</th>
         <th>Due (UTC)</th>
+        <th></th>
     </tr>
     {% for loan in loans %}
     <tr>
@@ -36,10 +52,11 @@
         <td>{% if loan.is_overdue %}Overdue{% else %}{{ loan.status|capitalize }}{% endif %}</td>
         <td>{{ loan.requested_at.strftime('%Y-%m-%d') }}</td>
         <td>{% if loan.due_at %}{{ loan.due_at.strftime('%Y-%m-%d') }}{% else %}-{% endif %}</td>
+        <td><a href="/loans/{{ loan.id }}">View</a></td>
     </tr>
     {% else %}
     <tr>
-        <td colspan="4">No loans.</td>
+        <td colspan="5">No loans.</td>
     </tr>
     {% endfor %}
 </table>

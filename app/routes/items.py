@@ -20,9 +20,10 @@ def list_page(request: Request, view: str = "all",
         raise HTTPException(status_code=403, detail="Only librarians can use this view.")
     items = items_service.list_items(db, view, user)
     open_loans = items_service.open_loans_by_item(db, items)
+    lost_ids = items_service.lost_item_ids(db, items)
     return templates.TemplateResponse(
         request, "item_list.html",
-        {"user": user, "items": items, "open_loans": open_loans, "view": view})
+        {"user": user, "items": items, "open_loans": open_loans, "view": view, "lost_ids": lost_ids})
 
 
 @router.get("/new")
@@ -54,8 +55,10 @@ def detail(request: Request, item_id: int,
     loans = item.loans  # newest first (set in models.py)
     if user.role != "librarian":  # members only see their own loans
         loans = [loan for loan in loans if loan.borrower_id == user.id]
+    open_loan = items_service.open_loans_by_item(db, [item]).get(item.id)
+    lost = item.id in items_service.lost_item_ids(db, [item])
     return templates.TemplateResponse(
-        request, "item_detail.html", {"user": user, "item": item, "loans": loans})
+        request, "item_detail.html", {"user": user, "item": item, "loans": loans, "open_loan": open_loan, "lost": lost})
 
 
 @router.get("/{item_id}/edit")

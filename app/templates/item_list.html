@@ -24,10 +24,11 @@
         <td>{{ item.category }}</td>
         <td>
             {% if item.is_archived %}Archived
-            {% elif not loan %}Available
-            {% elif loan.status == 'requested' %}Requested
-            {% elif loan.is_overdue %}Out, OVERDUE (due {{ loan.due_at.strftime('%Y-%m-%d') }})
-            {% else %}Out (due {{ loan.due_at.strftime('%Y-%m-%d') }})
+            {% elif loan and loan.status == 'requested' %}Requested
+            {% elif loan and loan.is_overdue %}Out, OVERDUE (due {{ loan.due_at.strftime('%Y-%m-%d') }})
+            {% elif loan %}Out (due {{ loan.due_at.strftime('%Y-%m-%d') }})
+            {% elif item.id in lost_ids %}Lost
+            {% else %}Available
             {% endif %}
         </td>
     </tr>
