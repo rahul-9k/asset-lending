@@ -62,3 +62,13 @@
 - **Chose:** Check for an open loan in code first, with row locks, and let the database index catch simultaneous requests.
 - **Rejected:** App-code check only.
 - **Why:** Two requests at the same moment could both pass an app check.
+
+## Decision 12
+- **Chose:** Search, filter, sort and paging in one SQL query, with sort columns from a fixed list and wildcard characters escaped in search text.
+- **Rejected:** Loading all loans and filtering in the browser; passing the sort name straight into the query.
+- **Why:** The brief forbids client-side filtering, and a fixed list stops bad input from changing the query.
+
+## Decision 13
+- **Chose:** LIMIT/OFFSET pages with a total count.
+- **Rejected:** Cursor (keyset) paging.
+- **Why:** The brief needs a total and page numbers, and offset paging is simpler to explain.

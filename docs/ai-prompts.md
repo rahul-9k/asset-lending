@@ -65,3 +65,17 @@ items service and routes, and four templates. Rules included: required fields, u
 
 ### What you corrected
 Nothing needed after testing: duplicate code error, archive blocked on an item with an open request, member blocked from creating items.
+
+## Loan lifecycle
+
+### Prompt
+Used Claude to draft the loan service, routes and templates: member requests, librarian issues, returns
+and marks lost, with a transition table, a single-open-loan check, row locking, and a history event for
+every change.
+
+### What you got
+A loan service with the allowed moves (Requested to Issued; Issued to Returned or Lost), clear 409 errors
+for anything else, a catalogue status that shows Lost items, and loan pages with a timeline.
+
+### What you corrected
+Nothing needed after testing: request, duplicate request, issue, illegal repeat, return, lost, and a member blocked from librarian actions.
