@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Overdue alerts</h1>
+<table border="1" cellpadding="6">
+  <tr><th>Item</th><th>Borrower</th><th>Due</th><th>Days overdue</th><th></th></tr>
+  {% for loan in alerts %}
+  <tr>
+    <td><a href="/loans/{{ loan.id }}">{{ loan.item.title }}</a> ({{ loan.item.code }})</td>
+    <td>{{ loan.borrower.name }}</td>
+    <td>{{ loan.due_at.strftime('%Y-%m-%d') }}</td>
+    <td>{{ (now - loan.due_at).days }}</td>
+    <td>
+      <form method="post" action="/alerts/{{ loan.id }}/dismiss">
+        <button type="submit">Dismiss</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5">No overdue alerts.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}
