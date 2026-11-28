@@ -58,8 +58,10 @@ def detail(request: Request, item_id: int,
     open_loan = items_service.open_loans_by_item(db, [item]).get(item.id)
     lost = item.id in items_service.lost_item_ids(db, [item])
     return templates.TemplateResponse(
-        request, "item_detail.html", {"user": user, "item": item, "loans": loans, "open_loan": open_loan, "lost": lost})
-
+        request, "item_detail.html",
+        {"user": user, "item": item, "loans": loans,
+         "open_loan": open_loan, "lost": lost,
+         "librarians": items_service.list_librarians(db)})
 
 @router.get("/{item_id}/edit")
 def edit_page(request: Request, item_id: int,
@@ -97,4 +99,19 @@ def archive(item_id: int, user=Depends(librarian_required), db: Session = Depend
 def restore(item_id: int, user=Depends(librarian_required), db: Session = Depends(get_db)):
     item = items_service.get_item_or_404(db, item_id)
     items_service.restore_item(db, item)
+    return RedirectResponse(f"/items/{item_id}", status_code=303)
+
+@router.post("/{item_id}/custodians")
+def add_custodian(item_id: int, librarian_id: int = Form(...),
+                  user=Depends(librarian_required), db: Session = Depends(get_db)):
+    item = items_service.get_item_or_404(db, item_id)
+    items_service.add_custodian(db, item, librarian_id)
+    return RedirectResponse(f"/items/{item_id}", status_code=303)
+
+
+@router.post("/{item_id}/custodians/{user_id}/remove")
+def remove_custodian(item_id: int, user_id: int,
+                     user=Depends(librarian_required), db: Session = Depends(get_db)):
+    item = items_service.get_item_or_404(db, item_id)
+    items_service.remove_custodian(db, item, user_id)
     return RedirectResponse(f"/items/{item_id}", status_code=303)
