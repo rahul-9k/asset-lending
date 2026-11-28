@@ -23,8 +23,8 @@ Estimates: 1.5h, 1.5h, 1.5h, 2h, 2h, 1.5h, 1.5h, 2h.
 | 2. Seed data, login/logout, role guard | 1.5h | 1.5h | On estimate. |
 | 3. Catalogue | 1.5h | 1h | Faster than expected because the service/route pattern was already set. |
 | 4. Loan lifecycle and history | 2h | 2.5h | |
-| 5. Loans list and custodians | 2h |  | |
-| 6. Bulk return, CSV | 1.5h |  | |
+| 5. Loans list and custodians | 2h | 2h  | |
+| 6. Bulk return, CSV | 1.5h | 1h | |
 | 7. Dashboard and alerts | 1.5h |  | |
 | 8. Tests, docs, deploy checks | 2h |  | |
 

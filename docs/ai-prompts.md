@@ -79,3 +79,24 @@ for anything else, a catalogue status that shows Lost items, and loan pages with
 
 ### What you corrected
 Nothing needed after testing: request, duplicate request, issue, illegal repeat, return, lost, and a member blocked from librarian actions.
+
+## Loans list and custodians
+
+### Prompt
+Used Claude to learn how to draft : text search over item title and borrower, filters for status,
+item and borrower, sorting, and pages with a total count, all done in the database query. Also drafted
+adding and removing custodians on the item page.
+
+### What you got
+A search service (sort columns from a fixed list, search text escaped, a count before paging), a loans
+list page, and custodian add/remove with checks. I also asked for clarification on one unclear edit to
+the item detail route, and got the full function.
+
+
+## Bulk actions and CSV
+
+### Prompt
+Used Claude to learn how to draft bulk return (several loans at once with a report per loan), CSV import of items (valid rows saved, a report of failed rows with reasons), and CSV export of items currently out.
+
+### What you got
+A bulk service and routes: each loan returned separately, row-by-row import checks with a savepoint per row, an export with borrower and due date, and result pages.

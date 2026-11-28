@@ -72,3 +72,13 @@
 - **Chose:** LIMIT/OFFSET pages with a total count.
 - **Rejected:** Cursor (keyset) paging.
 - **Why:** The brief needs a total and page numbers, and offset paging is simpler to explain.
+
+## Decision 14
+- **Chose:** Bulk return handles each loan on its own and saves each one separately, then reports per loan.
+- **Rejected:** All-or-nothing (cancel everything if one fails).
+- **Why:** The brief wants a per-loan report of what succeeded and what was rejected.
+
+## Decision 15
+- **Chose:** CSV import validates row by row (missing fields, duplicates in the file, codes already in the catalogue), uses a savepoint per row, and imports every valid row. Exports prefix risky cell text with an apostrophe, and uploads are limited to 1 MB and 1000 rows.
+- **Rejected:** Rejecting the whole file on the first bad row; writing raw text into the export.
+- **Why:** The brief wants valid rows imported with a per-row report, and a title starting with "=" could run as a formula in Excel.
