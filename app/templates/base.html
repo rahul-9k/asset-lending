@@ -37,6 +37,7 @@
         <a href="/">Home</a>
         <a href="/items">Catalogue</a>
         <a href="/my-loans">My loans</a>
+        {% if user.role == 'librarian' %}<a href="/loans">All loans</a>{% endif %}
         <form method="post" action="/logout">
             <span>{{ user.name }} ({{ user.role }})</span>
             <button type="submit">Log out</button>

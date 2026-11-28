@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{% if user.role == 'librarian' %}All loans{% else %}My loans{% endif %}</h1>
+
+<form method="get" action="/loans">
+  <input name="q" value="{{ q }}" placeholder="Search item or borrower">
+  <select name="status">
+    <option value="">Any status</option>
+    {% for s, label in [('requested','Requested'),('issued','Issued (incl. overdue)'),('overdue','Overdue'),('returned','Returned'),('lost','Lost')] %}
+    <option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  {% if user.role == 'librarian' %}
+  <select name="item_id">
+    <option value="">Any item</option>
+    {% for i in items %}<option value="{{ i.id }}" {% if item_id == i.id|string %}selected{% endif %}>{{ i.title }}</option>{% endfor %}
+  </select>
+  <select name="borrower_id">
+    <option value="">Any borrower</option>
+    {% for m in members %}<option value="{{ m.id }}" {% if borrower_id == m.id|string %}selected{% endif %}>{{ m.name }}</option>{% endfor %}
+  </select>
+  {% endif %}
+  <input type="hidden" name="sort" value="{{ sort }}">
+  <input type="hidden" name="direction" value="{{ direction }}">
+  <button type="submit">Apply</button> <a href="/loans">Reset</a>
+</form>
+
+<p>Sort:
+{% for col, label in [('due_at','Due date'),('requested_at','Requested'),('status','Status')] %}
+  <a href="/loans?{{ filter_qs }}&sort={{ col }}&direction={% if sort == col and direction == 'asc' %}desc{% else %}asc{% endif %}">{{ label }}{% if sort == col %} ({{ direction }}){% endif %}</a>{% if not loop.last %} | {% endif %}
+{% endfor %}</p>
+
+<p>{{ total }} matching loan{{ '' if total == 1 else 's' }}, page {{ page }} of {{ pages }}</p>
+
+<table border="1" cellpadding="6">
+  <tr><th>Item</th><th>Borrower</th><th>Status</th><th>Requested</th><th>Due</th><th></th></tr>
+  {% for loan in loans %}
+  <tr>
+    <td>{{ loan.item.title }}</td>
+    <td>{{ loan.borrower.name }}</td>
+    <td>{% if loan.is_overdue %}Overdue{% else %}{{ loan.status|capitalize }}{% endif %}</td>
+    <td>{{ loan.requested_at.strftime('%Y-%m-%d') }}</td>
+    <td>{% if loan.due_at %}{{ loan.due_at.strftime('%Y-%m-%d') }}{% else %}-{% endif %}</td>
+    <td><a href="/loans/{{ loan.id }}">View</a></td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6">No loans match.</td></tr>
+  {% endfor %}
+</table>
+
+<p>
+  {% if page > 1 %}<a href="/loans?{{ sort_qs }}&page={{ page - 1 }}">Previous</a>{% endif %}
+  {% if page < pages %}<a href="/loans?{{ sort_qs }}&page={{ page + 1 }}">Next</a>{% endif %}
+</p>
+{% endblock %}

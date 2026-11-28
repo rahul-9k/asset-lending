@@ -1,9 +1,11 @@
 from datetime import timedelta
-
+from math import ceil
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy import or_
+from sqlalchemy.orm import Session, contains_eager
 
-from app.models import Loan, LoanEvent, User, utc_now
+from app.models import Item, Loan, LoanEvent, User, utc_now
+
 from app.services import items as items_service
 from app.services.errors import ServiceError
 
@@ -140,3 +142,67 @@ def loans_for_user(db: Session, user: User):
 
 def list_members(db: Session):
     return db.query(User).filter(User.role == "member").order_by(User.name).all()
+
+
+PAGE_SIZE = 10
+
+# Only these columns may be sorted on. Anything else falls back to the default,
+# so user input never goes into the query as a column name.
+SORT_COLUMNS = {
+    "due_at": Loan.due_at,
+    "requested_at": Loan.requested_at,
+    "status": Loan.status,
+}
+
+
+def search_loans(db: Session, user: User, q: str = "", status: str = "",
+                 item_id: int | None = None, borrower_id: int | None = None,
+                 sort: str = "requested_at", direction: str = "desc", page: int = 1):
+    """Search, filter, sort and paginate loans, all in the database."""
+    query = (db.query(Loan)
+             .join(Item, Loan.item_id == Item.id)
+             .join(User, Loan.borrower_id == User.id))
+
+    if user.role != "librarian":                 # members only ever see their own loans
+        query = query.filter(Loan.borrower_id == user.id)
+
+    q = (q or "").strip()
+    if q:
+        # Escape % and _ so they are searched literally, not as wildcards.
+        safe = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        like = f"%{safe}%"
+        query = query.filter(or_(Item.title.ilike(like, escape="\\"),
+                                 User.name.ilike(like, escape="\\"),
+                                 User.email.ilike(like, escape="\\")))
+
+    if status == "overdue":                      # computed, never stored
+        query = query.filter(Loan.status == "issued", Loan.due_at < utc_now())
+    elif status in ALLOWED_MOVES:                # requested / issued / returned / lost
+        query = query.filter(Loan.status == status)
+
+    if item_id is not None:
+        query = query.filter(Loan.item_id == item_id)
+    if borrower_id is not None and user.role == "librarian":
+        query = query.filter(Loan.borrower_id == borrower_id)
+
+    sort = sort if sort in SORT_COLUMNS else "requested_at"
+    direction = "asc" if direction == "asc" else "desc"
+    column = SORT_COLUMNS[sort]
+    ordering = column.asc() if direction == "asc" else column.desc()
+    # Loan.id breaks ties so pages never repeat or skip rows.
+    query = query.order_by(ordering.nulls_last(), Loan.id.desc())
+
+    total = query.count()                        # total matches, before paging
+    pages = max(1, ceil(total / PAGE_SIZE))
+    page = min(max(1, page), pages)
+    loans = (query
+             .options(contains_eager(Loan.item), contains_eager(Loan.borrower))
+             .offset((page - 1) * PAGE_SIZE).limit(PAGE_SIZE).all())
+
+    return {"loans": loans, "total": total, "page": page, "pages": pages,
+            "sort": sort, "direction": direction}
+
+
+def filter_choices(db: Session):
+    """Items and members for the filter dropdowns."""
+    return db.query(Item).order_by(Item.title).all(), list_members(db)

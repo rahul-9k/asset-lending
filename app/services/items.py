@@ -106,3 +106,24 @@ def lost_item_ids(db: Session, items):
             .filter(Loan.item_id.in_(ids), Loan.status == "lost")
             .distinct().all())
     return {row[0] for row in rows}
+
+def list_librarians(db: Session):
+    return db.query(User).filter(User.role == "librarian").order_by(User.name).all()
+
+
+def add_custodian(db: Session, item: Item, user_id: int) -> None:
+    user = db.get(User, user_id)
+    if user is None or user.role != "librarian":
+        raise ServiceError("Only librarians can be custodians.")
+    if user in item.custodians:
+        raise ServiceError(f"{user.name} is already a custodian of this item.")
+    item.custodians.append(user)
+    db.commit()
+
+
+def remove_custodian(db: Session, item: Item, user_id: int) -> None:
+    user = db.get(User, user_id)
+    if user is None or user not in item.custodians:
+        raise ServiceError("That librarian is not a custodian of this item.")
+    item.custodians.remove(user)
+    db.commit()
