@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Import items from CSV</h1>
+<p>The header row must be <code>title,category,code</code>. Valid rows are imported; invalid rows are
+   reported below with the reason.</p>
+<form method="post" action="/import/items" enctype="multipart/form-data">
+  <input type="file" name="file" accept=".csv" required>
+  <button type="submit">Upload</button>
+</form>
+
+{% if result %}
+<h2>Result</h2>
+<p>{{ result.imported }} imported, {{ result.failed|length }} failed (of {{ result.total }} rows).</p>
+{% if result.failed %}
+<table border="1" cellpadding="6">
+  <tr><th>Row</th><th>Title</th><th>Code</th><th>Why it failed</th></tr>
+  {% for f in result.failed %}
+  <tr><td>{{ f.row }}</td><td>{{ f.title }}</td><td>{{ f.code }}</td><td>{{ f.reason }}</td></tr>
+  {% endfor %}
+</table>
+<p>Row numbers count the header as row 1.</p>
+{% endif %}
+{% endif %}
+{% endblock %}

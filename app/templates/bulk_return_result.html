@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Bulk return result</h1>
+<p>{{ ok }} returned, {{ failed }} rejected.</p>
+<table border="1" cellpadding="6">
+  <tr><th>Loan</th><th>Result</th><th>Details</th></tr>
+  {% for r in report %}
+  <tr>
+    <td><a href="/loans/{{ r.loan_id }}">#{{ r.loan_id }}</a></td>
+    <td>{% if r.ok %}Returned{% else %}Rejected{% endif %}</td>
+    <td>{{ r.message }}</td>
+  </tr>
+  {% endfor %}
+</table>
+<p><a href="/loans">Back to loans</a></p>
+{% endblock %}
