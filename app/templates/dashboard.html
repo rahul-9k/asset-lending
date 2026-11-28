@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Dashboard</h1>
+
+<div style="display:flex; gap:1rem; flex-wrap:wrap;">
+  {% for label, value in [('Items currently out', items_out), ('Items overdue', items_overdue),
+                          ('Returned this week', returned_this_week), ('Catalogue items', total_items)] %}
+  <div style="border:1px solid #ccc; padding:1rem; min-width:150px;">
+    <div style="font-size:2rem;">{{ value }}</div>
+    <div>{{ label }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<h2>Loans by status</h2>
+<table border="1" cellpadding="6">
+  <tr><th>Status</th><th>Loans</th></tr>
+  {% for s, n in status_counts.items() %}
+  <tr><td>{{ s|capitalize }}</td><td>{{ n }}</td></tr>
+  {% endfor %}
+  <tr><td>Overdue (part of Issued)</td><td>{{ items_overdue }}</td></tr>
+</table>
+
+<h2>Loans by custodian</h2>
+<table border="1" cellpadding="6">
+  <tr><th>Custodian</th><th>Items</th><th>Loans (all time)</th><th>Open now</th></tr>
+  {% for c in by_custodian %}
+  <tr><td>{{ c.name }}</td><td>{{ c.item_count }}</td><td>{{ c.loans }}</td><td>{{ c.open }}</td></tr>
+  {% endfor %}
+</table>
+<p>A loan counts for every custodian of its item. Items with no custodian are not listed.</p>
+
+<h2>Items returned per week (last 8 weeks)</h2>
+<canvas id="weekly" height="100"
+        data-labels="{{ weekly_labels|tojson|forceescape }}"
+        data-values="{{ weekly_values|tojson|forceescape }}"></canvas>
+<table border="1" cellpadding="6">
+  <tr><th>Week starting (Mon, UTC)</th><th>Returned</th></tr>
+  {% for i in range(weekly_labels|length) %}
+  <tr><td>{{ weekly_labels[i] }}</td><td>{{ weekly_values[i] }}</td></tr>
+  {% endfor %}
+</table>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script>
+  const weeklyCanvas = document.getElementById('weekly');
+  const weeklyLabels = JSON.parse(weeklyCanvas.dataset.labels);
+  const weeklyValues = JSON.parse(weeklyCanvas.dataset.values);
+
+  new Chart(weeklyCanvas, {
+    type: 'bar',
+    data: {
+      labels: weeklyLabels,
+      datasets: [{ label: 'Items returned', data: weeklyValues }]
+    },
+    options: { scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+</script>
+{% endblock %}
