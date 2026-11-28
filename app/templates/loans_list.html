@@ -32,10 +32,20 @@
 
 <p>{{ total }} matching loan{{ '' if total == 1 else 's' }}, page {{ page }} of {{ pages }}</p>
 
+{% if user.role == 'librarian' %}
+<p><a href="/export/items-out.csv">Export items currently out (CSV)</a></p>
+<form method="post" action="/loans/bulk-return">
+{% endif %}
 <table border="1" cellpadding="6">
-  <tr><th>Item</th><th>Borrower</th><th>Status</th><th>Requested</th><th>Due</th><th></th></tr>
+  <tr>
+    {% if user.role == 'librarian' %}<th></th>{% endif %}
+    <th>Item</th><th>Borrower</th><th>Status</th><th>Requested</th><th>Due</th><th></th>
+  </tr>
   {% for loan in loans %}
   <tr>
+    {% if user.role == 'librarian' %}
+    <td><input type="checkbox" name="loan_ids" value="{{ loan.id }}"></td>
+    {% endif %}
     <td>{{ loan.item.title }}</td>
     <td>{{ loan.borrower.name }}</td>
     <td>{% if loan.is_overdue %}Overdue{% else %}{{ loan.status|capitalize }}{% endif %}</td>
@@ -44,9 +54,14 @@
     <td><a href="/loans/{{ loan.id }}">View</a></td>
   </tr>
   {% else %}
-  <tr><td colspan="6">No loans match.</td></tr>
+  <tr><td colspan="7">No loans match.</td></tr>
   {% endfor %}
 </table>
+{% if user.role == 'librarian' %}
+<p><label>Note <input name="note"></label>
+   <button type="submit">Return selected loans</button></p>
+</form>
+{% endif %}
 
 <p>
   {% if page > 1 %}<a href="/loans?{{ sort_qs }}&page={{ page - 1 }}">Previous</a>{% endif %}
