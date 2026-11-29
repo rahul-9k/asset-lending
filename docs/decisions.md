@@ -92,3 +92,9 @@
 - **Chose:** Weeks start Monday (UTC); the database groups returns by week and empty weeks are filled with zero in code. "Total catalogue items" excludes archived items. The dashboard is visible to every logged-in user.
 - **Rejected:** Local-time weeks; counting archived items; librarians-only dashboard.
 - **Why:** UTC keeps results the same on any server, the default catalogue hides archived items, and the brief says anyone should see what is out.
+
+## Decision 18
+
+- **Chose:** Tests run against the real Postgres inside a transaction that is rolled back at the end.
+- **Rejected:** An in-memory SQLite database for tests.
+- **Why:** The one-open-loan index and row locks should behave the way they do in production, and demo data stays untouched. Tradeoff: tests need the network and take about 30 seconds.

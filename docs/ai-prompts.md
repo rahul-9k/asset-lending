@@ -83,15 +83,13 @@ Nothing needed after testing: request, duplicate request, issue, illegal repeat,
 ## Loans list and custodians
 
 ### Prompt
-Used Claude to learn how to draft : text search over item title and borrower, filters for status,
-item and borrower, sorting, and pages with a total count, all done in the database query. Also drafted
-adding and removing custodians on the item page.
+Used Claude to learn how to draft: text search over item title and borrower, filters for status, item and borrower, sorting, and pages with a total count, all done in the database query. Also drafted adding and removing custodians on the item page.
 
 ### What you got
-A search service (sort columns from a fixed list, search text escaped, a count before paging), a loans
-list page, and custodian add/remove with checks. I also asked for clarification on one unclear edit to
-the item detail route, and got the full function.
+A search service (sort columns from a fixed list, search text escaped, a count before paging), a loans list page, and custodian add/remove with checks. I also asked for clarification on one unclear edit to the item detail route, and got the full function.
 
+### What you corrected
+Nothing needed after testing: search, filters, sorting, paging, a member seeing only their own loans, and adding and removing custodians.
 
 ## Bulk actions and CSV
 
@@ -101,18 +99,29 @@ Used Claude to learn how to draft bulk return (several loans at once with a repo
 ### What you got
 A bulk service and routes: each loan returned separately, row-by-row import checks with a savepoint per row, an export with borrower and due date, and result pages.
 
+### What you corrected
+Nothing needed after testing: a mixed import file, bulk return with returned and requested loans, the export contents, and a member being blocked.
 
 ## Dashboard and alerts
 
 ### Prompt
-Used Claude to draft:
-* a dashboard with four cards, a separate route that shows rows for “overdue and not returned yet”.
-* an alert dismissals page.
+Used Claude to draft the dashboard (four headline numbers, loans by status and by custodian, an 8-week returns chart) and overdue alerts with a count badge and per-loan dismissal.
 
 ### What you got
-* The dashboard card shows the right numbers after manual loan changes, and the overdue count includes stale loans. I later added manual “Mark overdue” and “Mark returned” buttons on the loan detail page.
-* I implemented dismissals in the database as requested, and tested that both a single dismissal and multiple dismissals from the dashboard and loans list worked.
+A dashboard service with database counts and weekly grouping, an alerts service where an alert is "issued, past due, with no dismissal for this loan", and an alerts page.
 
 ### What you corrected
-* My first dashboard SQL returned a single row for each user with active loans, so I revised it to return one row per active loan (not per user).
-* The dismiss logic initially failed because the table name was plural (“dismissals” vs “dismissal”). I fixed the route and test by hand.
+- The dashboard template showed errors in my editor because chart data was written inside the script block. Antigravity moved the data into attributes on the canvas, and I read it with JSON.parse. It also still used a "zip" filter that Jinja does not have, so I replaced that loop with one over a range.
+- The navigation badge crashed the page because the alert_count function was never registered with the templates. Antigravity added it as a template global in templating.py.
+- The "Loans by custodian" table printed a built-in method instead of the item count, because a dictionary key named "items" clashes with the dictionary's own items method. I renamed the key to item_count.
+
+## Tests
+
+### Prompt
+Used Claude to draft tests for the loan rules, alerts, bulk actions, CSV import and role checks, running inside a database transaction that is undone at the end.
+
+### What you got
+13 tests across two files.
+
+### What you corrected
+Nothing needed: all 13 passed on the first run.

@@ -13,8 +13,7 @@
 The browser talks to FastAPI over HTTP, FastAPI talks to Postgres through SQLAlchemy.
 
 ## Where does each piece run?
-FastAPI runs on Render (planned) and Postgres on Supabase. Locally, uvicorn runs the app against the same
-Supabase database. Secrets (database URL, session key) are in environment variables, never in the repo.
+FastAPI runs on Render's free tier, which sleeps when idle, so the first request after a pause can take about a minute. Postgres runs on Supabase's free tier, reached through its session pooler. Locally, uvicorn runs the app against the same Supabase database. Secrets (database URL, session key) are in environment variables, never in the repo.
 
 ## Request path: a librarian issues a requested loan
 1. The librarian submits the Issue form, sending POST /loans/{id}/issue with the session cookie.
@@ -32,3 +31,5 @@ Supabase database. Secrets (database URL, session key) are in environment variab
 - A migration tool: tables come from create_all, which is enough for a project this size.
 - Cancel or reject for a requested loan: the brief allows only the listed moves.
 - The optional stretch ideas (reservations, fees, email reminders and so on): the ten goals come first.
+- A background job for overdue loans: overdue is computed whenever a loan is viewed, so nothing needs to run on a schedule.
+- A database trigger to block edits to the history table: the application has no edit or delete code for it.
