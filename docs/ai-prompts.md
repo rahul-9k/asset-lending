@@ -100,3 +100,19 @@ Used Claude to learn how to draft bulk return (several loans at once with a repo
 
 ### What you got
 A bulk service and routes: each loan returned separately, row-by-row import checks with a savepoint per row, an export with borrower and due date, and result pages.
+
+
+## Dashboard and alerts
+
+### Prompt
+Used Claude to draft:
+* a dashboard with four cards, a separate route that shows rows for “overdue and not returned yet”.
+* an alert dismissals page.
+
+### What you got
+* The dashboard card shows the right numbers after manual loan changes, and the overdue count includes stale loans. I later added manual “Mark overdue” and “Mark returned” buttons on the loan detail page.
+* I implemented dismissals in the database as requested, and tested that both a single dismissal and multiple dismissals from the dashboard and loans list worked.
+
+### What you corrected
+* My first dashboard SQL returned a single row for each user with active loans, so I revised it to return one row per active loan (not per user).
+* The dismiss logic initially failed because the table name was plural (“dismissals” vs “dismissal”). I fixed the route and test by hand.

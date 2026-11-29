@@ -82,3 +82,13 @@
 - **Chose:** CSV import validates row by row (missing fields, duplicates in the file, codes already in the catalogue), uses a savepoint per row, and imports every valid row. Exports prefix risky cell text with an apostrophe, and uploads are limited to 1 MB and 1000 rows.
 - **Rejected:** Rejecting the whole file on the first bad row; writing raw text into the export.
 - **Why:** The brief wants valid rows imported with a per-row report, and a title starting with "=" could run as a formula in Excel.
+
+## Decision 16
+- **Chose:** A dismissal is a row tied to one loan id, and the alert list is "issued, past due, no dismissal for this loan".
+- **Rejected:** A "dismissed" flag on the item.
+- **Why:** The alert must come back on a new loan of the same item, and a per-loan row does that with no extra code.
+
+## Decision 17
+- **Chose:** Weeks start Monday (UTC); the database groups returns by week and empty weeks are filled with zero in code. "Total catalogue items" excludes archived items. The dashboard is visible to every logged-in user.
+- **Rejected:** Local-time weeks; counting archived items; librarians-only dashboard.
+- **Why:** UTC keeps results the same on any server, the default catalogue hides archived items, and the brief says anyone should see what is out.
