@@ -36,7 +36,7 @@ It left out the partial unique index that stops two open loans on one item. I no
 ## Seed data
 
 ### Prompt
-Used Claude to draft a seed script that creates demo users, items and loans in different states (requested, issued, overduereturned, lost), with matching history events and a password helper.
+Used Claude to draft a seed script that creates demo users, items and loans in different states (requested, issued, overdue, returned, lost), with matching history events and a password helper.
 
 ### What you got
 seed.py and app/security.py (bcrypt hashing).

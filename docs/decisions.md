@@ -5,6 +5,7 @@
 - **Chose:** Server-rendered Jinja2 pages with plain HTML forms, served by FastAPI.
 - **Rejected:** A React/Vite single-page app with a separate API.
 - **Why:** One app to build and deploy, no CORS or API layer, and I can explain every line.
+- **Later reversed:** My first plan, from early planning, was HTMX for the pages, Alembic for migrations and a database trigger to block edits to the history table. Before building I dropped all three. I wanted code I could explain line by line in the time I had, so I moved to plain Jinja forms and create_all, and enforce "history is never edited" in the app code instead (it has no edit or delete code).
 
 ## Decision 2
 

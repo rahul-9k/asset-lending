@@ -28,7 +28,7 @@ Estimates: 1.5h, 1.5h, 1.5h, 2h, 2h, 1.5h, 1.5h, 2h.
 | 7. Dashboard and alerts | 1.5h | 2.5h | An hour over: template errors (chart data, a missing filter, an unregistered badge function) and a dictionary key that clashed with a built-in method. |
 | 8. Tests, docs, deploy checks | 2h | 4h | On tests (13 tests) and documentation. |
 
-Total so far: 15h before session 8, so over the 12h guide. The biggest overruns were session 1 (setup), session 7 (template errors) and session 8 (testing and docs).
+Total so far: 17.5h, so over the 12h guide. The biggest overruns were session 1 (setup), session 7 (template errors) and session 8 (testing and docs).
 
 ## What I cut
 Nothing from the ten goals. Not built: cancelling or rejecting a request (the brief allows only the listed moves, see decisions.md), a database trigger to block edits to the history table (it is protected by having no edit or delete code), and all the stretch ideas.
